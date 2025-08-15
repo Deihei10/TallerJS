@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taller Pokemon</title>
+  <meta name="description" content="Pokédex avanzada con filtros, ordenamiento y diseño responsive.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    
+    body {
+      background: linear-gradient(135deg, #ffeb3b, #ff9800, #f44336, #9c27b0, #3f51b5, #2196f3, #4caf50);
+      background-size: 400% 400%;
+      animation: fondoMetal 15s ease infinite;
+      background-attachment: fixed;
+    }
+    @keyframes fondoMetal {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card-hover {
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    .type-badge { font-weight:600; font-size: .7rem; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+ 
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">⚡</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-indigo-600">Wiki Pokémon Pro</h1>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-sm">
+        <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Inicio</a>
+        <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Pokédex</a>
+        <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Acerca</a>
+      </div>
+    </nav>
+  </header>
+
+  
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <aside class="lg:col-span-4 xl:col-span-3">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+         
+          <div class="mb-5">
+            <label for="search" class="block text-sm font-medium text-slate-600 mb-1">Búsqueda por nombre</label>
+            <input id="search" type="text" placeholder="Ej. pikachu" class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500" />
+          </div>
+
+        
+          <div class="mb-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-semibold text-slate-700">Tipos</h3>
+              <button id="clearTypes" class="text-xs text-indigo-600 hover:underline">Limpiar</button>
+            </div>
+            <div id="typeFilters" class="flex flex-wrap gap-2"></div>
+          </div>
+
+         
+          <div class="mb-5">
+            <label for="generation" class="block text-sm font-medium text-slate-600 mb-1">Generación</label>
+            <select id="generation" class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
+              <option value="">Todas</option>
+              <option value="1">Gen 1 — Kanto (1–151)</option>
+              <option value="2">Gen 2 — Johto (152–251)</option>
+              <option value="3">Gen 3 — Hoenn (252–386)</option>
+              <option value="4">Gen 4 — Sinnoh (387–493)</option>
+              <option value="5">Gen 5 — Teselia (494–649)</option>
+              <option value="6">Gen 6 — Kalos (650–721)</option>
+              <option value="7">Gen 7 — Alola (722–809)</option>
+            </select>
+          </div>
+
+    
+          <div class="mb-5 grid grid-cols-2 gap-3">
+            <div>
+              <label for="sortBy" class="block text-sm font-medium text-slate-600 mb-1">Ordenar por</label>
+              <select id="sortBy" class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
+                <option value="id">ID</option>
+                <option value="name">Nombre</option>
+                <option value="height">Altura</option>
+                <option value="weight">Peso</option>
+              </select>
+            </div>
+            <div>
+              <label for="sortDir" class="block text-sm font-medium text-slate-600 mb-1">Dirección</label>
+              <select id="sortDir" class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
+                <option value="asc">Ascendente</option>
+                <option value="desc">Descendente</option>
+              </select>
+            </div>
+          </div>
+
+
+          <div class="mb-5 grid grid-cols-2 gap-3">
+            <div>
+              <label for="perPage" class="block text-sm font-medium text-slate-600 mb-1">Por página</label>
+              <select id="perPage" class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
+                <option>9</option>
+                <option selected>12</option>
+                <option>18</option>
+                <option>24</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="clearAll" class="w-full rounded-xl border border-slate-300 hover:border-indigo-400 hover:text-indigo-700 py-2 transition">Limpiar filtros</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500">Resultados</div>
+              <div id="statCount" class="text-lg font-bold">0</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500">Página</div>
+              <div id="statPage" class="text-lg font-bold">1</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500">Filtros</div>
+              <div id="statFilters" class="text-lg font-bold">0</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    <main class="lg:col-span-8 xl:col-span-9">
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white/80 rounded-xl p-2 shadow">
+        <div class="text-sm text-slate-600">
+            <span id="summaryText">Cargando…</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="prevBtn" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 disabled:opacity-50">Anterior</button>
+            <span id="pageInfo" class="text-sm font-medium">Página 1</span>
+            <button id="nextBtn" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 disabled:opacity-50">Siguiente</button>
+        </div>
+    </div>
+
+    <section id="grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    </section>
+
+    <div id="loading" class="hidden flex items-center justify-center py-10 bg-white/80 rounded-xl shadow">
+        <div class="h-6 w-6 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"></div>
+        <span class="ml-3 text-slate-600">Cargando…</span>
+    </div>
+
+
+    <div id="empty" class="hidden text-center py-16 bg-white/80 rounded-xl shadow">
+        <div class="text-5xl mb-3">🧐</div>
+        <h3 class="text-xl font-semibold">Sin resultados</h3>
+        <p class="text-slate-600">Ajusta la búsqueda o los filtros para ver Pokémon.</p>
+    </div>
+    </main>
+
+  <div id="pokemonModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 p-5">
+      <div class="flex items-start justify-between mb-3">
+        <h2 id="modalTitle" class="text-xl font-bold text-indigo-600"></h2>
+        <button id="closeModal" class="text-2xl leading-none text-slate-500 hover:text-slate-700">&times;</button>
+      </div>
+      <div id="modalContent" class="max-h-[70vh] overflow-auto pr-1"></div>
+    </div>
+  </div>
+
+
+  <script>
+    const API = 'https://pokeapi.co/api/v2';
+
+
+    const state = {
+      index: [],                
+      cache: new Map(),          
+      typeIndex: new Map(),    
+
+      search: '',
+      types: new Set(),       
+      generation: '',            
+      sortBy: 'id',              
+      sortDir: 'asc',
+
+
+      page: 1,
+      perPage: 12,
+
+      filteredIds: [],       
+    };
+
+ 
+    const el = {
+      grid: document.getElementById('grid'),
+      loading: document.getElementById('loading'),
+      empty: document.getElementById('empty'),
+      pageInfo: document.getElementById('pageInfo'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      perPage: document.getElementById('perPage'),
+      search: document.getElementById('search'),
+      typeFilters: document.getElementById('typeFilters'),
+      clearTypes: document.getElementById('clearTypes'),
+      generation: document.getElementById('generation'),
+      sortBy: document.getElementById('sortBy'),
+      sortDir: document.getElementById('sortDir'),
+      clearAll: document.getElementById('clearAll'),
+      statCount: document.getElementById('statCount'),
+      statPage: document.getElementById('statPage'),
+      statFilters: document.getElementById('statFilters'),
+      summary: document.getElementById('summaryText'),
+      modal: document.getElementById('pokemonModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalContent: document.getElementById('modalContent'),
+      closeModal: document.getElementById('closeModal'),
+    };
+
+    const GENERATIONS = {
+      1: { start: 1, end: 151, name: 'Kanto' },
+      2: { start: 152, end: 251, name: 'Johto' },
+      3: { start: 252, end: 386, name: 'Hoenn' },
+      4: { start: 387, end: 493, name: 'Sinnoh' },
+      5: { start: 494, end: 649, name: 'Teselia' },
+      6: { start: 650, end: 721, name: 'Kalos' },
+      7: { start: 722, end: 809, name: 'Alola' },
+    };
+
+    function debounce(fn, delay = 300) {
+      let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+    }
+    function spriteUrl(id) {
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+    }
+    function getIdFromUrl(url) {
+      const m = url.match(/\/pokemon\/(\d+)\/?$/); return m ? Number(m[1]) : null;
+    }
+    function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function activeFiltersCount() {
+      let c = 0; if (state.search) c++; if (state.types.size) c++; if (state.generation) c++; return c;
+    }
+    const delay = (ms) => new Promise(r => setTimeout(r, ms));
+
+
+    async function withConcurrency(items, worker, limit = 24) {
+      const ret = [];
+      let i = 0;
+      const runners = new Array(Math.min(limit, items.length)).fill(0).map(async () => {
+        while (i < items.length) {
+          const cur = i++;
+          ret[cur] = await worker(items[cur], cur);
+        }
+      });
+      await Promise.all(runners);
+      return ret;
+    }
+
+
+    init();
+
+    async function init() {
+      toggleLoading(true);
+      try {
+    
+        const listRes = await fetch(`${API}/pokemon?limit=2000`);
+        const list = await listRes.json();
+        state.index = list.results.map((r) => ({ id: getIdFromUrl(r.url), name: r.name, url: r.url }))
+                                  .filter(x => !!x.id);
+
+      
+        const typesRes = await fetch(`${API}/type`);
+        const typesData = await typesRes.json();
+        const typeNames = typesData.results.map(t => t.name).filter(n => !['shadow','unknown'].includes(n));
+        renderTypeButtons(typeNames);
+
+
+        await buildTypeIndex(typeNames);
+
+    
+        el.summary.textContent = `${state.index.length} especies indexadas`;
+
+    
+        setupEvents();
+
+   
+        applyAndRender();
+      } catch (err) {
+        console.error(err);
+        alert('Error cargando datos iniciales de PokéAPI.');
+      } finally {
+        toggleLoading(false);
+      }
+    }
+
+    async function buildTypeIndex(typeNames) {
+
+      await withConcurrency(typeNames, async (type) => {
+        try {
+          const res = await fetch(`${API}/type/${type}`);
+          const data = await res.json();
+          const set = new Set(
+            (data.pokemon || [])
+              .map(p => getIdFromUrl(p.pokemon.url))
+              .filter(Boolean)
+          );
+          state.typeIndex.set(type, set);
+        } catch (e) {
+          console.warn('No se pudo indexar tipo', type, e);
+          state.typeIndex.set(type, new Set());
+        }
+      }, 6);
+    }
+
+    function renderTypeButtons(typeNames) {
+      el.typeFilters.innerHTML = '';
+      typeNames.sort().forEach(type => {
+        const btn = document.createElement('button');
+        btn.className = 'px-3 py-1 rounded-full border text-sm hover:shadow-sm transition';
+        btn.dataset.type = type;
+        btn.textContent = type;
+        styleTypeButton(btn, false, type);
+        btn.addEventListener('click', () => {
+          if (state.types.has(type)) state.types.delete(type); else state.types.add(type);
+          styleTypeButton(btn, state.types.has(type), type);
+          state.page = 1;
+          applyAndRender();
+        });
+        el.typeFilters.appendChild(btn);
+      });
+
+      el.clearTypes.onclick = () => {
+        state.types.clear();
+        [...el.typeFilters.querySelectorAll('button')].forEach(b => styleTypeButton(b, false, b.dataset.type));
+        state.page = 1;
+        applyAndRender();
+      };
+    }
+
+    function styleTypeButton(btn, active, typeName) {
+      const color = typeColor(typeName);
+      btn.className = `px-3 py-1 rounded-full border text-sm hover:shadow-sm transition ${active ? color.bg+' '+color.border+' text-white' : 'border-slate-300 text-slate-700'}`;
+    }
+
+    function typeColor(type) {
+      const map = {
+        normal: { bg:'bg-gray-400', border:'border-gray-400' },
+        fire: { bg:'bg-red-500', border:'border-red-500' },
+        water: { bg:'bg-blue-500', border:'border-blue-500' },
+        electric: { bg:'bg-yellow-400', border:'border-yellow-400' },
+        grass: { bg:'bg-green-500', border:'border-green-500' },
+        ice: { bg:'bg-blue-300', border:'border-blue-300' },
+        fighting: { bg:'bg-red-700', border:'border-red-700' },
+        poison: { bg:'bg-purple-500', border:'border-purple-500' },
+        ground: { bg:'bg-yellow-600', border:'border-yellow-600' },
+        flying: { bg:'bg-indigo-400', border:'border-indigo-400' },
+        psychic: { bg:'bg-pink-500', border:'border-pink-500' },
+        bug: { bg:'bg-green-400', border:'border-green-400' },
+        rock: { bg:'bg-yellow-800', border:'border-yellow-800' },
+        ghost: { bg:'bg-purple-700', border:'border-purple-700' },
+        dragon: { bg:'bg-indigo-700', border:'border-indigo-700' },
+        dark: { bg:'bg-gray-800', border:'border-gray-800' },
+        steel: { bg:'bg-gray-500', border:'border-gray-500' },
+        fairy: { bg:'bg-pink-300', border:'border-pink-300' },
+      };
+      return map[type] || { bg:'bg-gray-400', border:'border-gray-400' };
+    }
+
+    function setupEvents() {
+
+      el.search.addEventListener('input', debounce(() => {
+        state.search = el.search.value.trim().toLowerCase();
+        state.page = 1;
+        applyAndRender();
+      }, 300));
+
+ 
+      el.generation.addEventListener('change', () => {
+        state.generation = el.generation.value;
+        state.page = 1;
+        applyAndRender();
+      });
+
+
+      el.sortBy.addEventListener('change', () => {
+        state.sortBy = el.sortBy.value;
+        state.page = 1;
+        applyAndRender();
+      });
+      el.sortDir.addEventListener('change', () => {
+        state.sortDir = el.sortDir.value;
+        state.page = 1;
+        applyAndRender();
+      });
+
+
+      el.perPage.addEventListener('change', () => {
+        state.perPage = Number(el.perPage.value);
+        state.page = 1;
+        applyAndRender();
+      });
+
+      el.clearAll.addEventListener('click', () => {
+        state.search = '';
+        state.types.clear();
+        state.generation = '';
+        state.sortBy = 'id';
+        state.sortDir = 'asc';
+        state.page = 1;
+        state.perPage = Number(el.perPage.value); 
+
+        el.search.value = '';
+        el.generation.value = '';
+        el.sortBy.value = 'id';
+        el.sortDir.value = 'asc';
+        [...el.typeFilters.querySelectorAll('button')].forEach(b => styleTypeButton(b, false, b.dataset.type));
+        applyAndRender();
+      });
+
+
+      el.prevBtn.addEventListener('click', () => {
+        if (state.page > 1) { state.page--; render(); }
+      });
+      el.nextBtn.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(state.filteredIds.length / state.perPage));
+        if (state.page < totalPages) { state.page++; render(); }
+      });
+
+      el.closeModal.addEventListener('click', hideModal);
+      el.modal.addEventListener('click', (e) => { if (e.target === el.modal) hideModal(); });
+    }
+
+    function toggleLoading(show) {
+      el.loading.classList.toggle('hidden', !show);
+    }
+
+    async function applyAndRender() {
+      toggleLoading(true);
+      try {
+ 
+        const ids = filterIds();
+
+        await sortIds(ids);
+        state.filteredIds = ids;
+
+        render();
+      } finally {
+        toggleLoading(false);
+      }
+    }
+
+    function filterIds() {
+      const q = state.search;
+      const gen = state.generation ? GENERATIONS[state.generation] : null;
+      const hasTypeFilter = state.types.size > 0;
+
+      let pool = state.index;
+
+      if (q) {
+        pool = pool.filter(p => p.name.includes(q));
+      }
+      if (gen) {
+        pool = pool.filter(p => p.id >= gen.start && p.id <= gen.end);
+      }
+      if (hasTypeFilter) {
+        const union = new Set();
+        state.types.forEach(t => {
+          const set = state.typeIndex.get(t);
+          if (set) set.forEach(id => union.add(id));
+        });
+        pool = pool.filter(p => union.has(p.id));
+      }
+      return pool.map(p => p.id);
+    }
+
+    async function sortIds(ids) {
+      const by = state.sortBy;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+
+      if (by === 'id') {
+        ids.sort((a,b) => (a-b)*dir);
+        return;
+      }
+      if (by === 'name') {
+        const nameMap = new Map(state.index.map(p => [p.id, p.name]));
+        ids.sort((a,b) => nameMap.get(a).localeCompare(nameMap.get(b)) * dir);
+        return;
+      }
+
+      await ensureDetails(ids);
+      ids.sort((a,b) => {
+        const da = state.cache.get(a);
+        const db = state.cache.get(b);
+        const va = da ? da[by] : Infinity;
+        const vb = db ? db[by] : Infinity;
+        return (va - vb) * dir;
+      });
+    }
+
+    async function ensureDetails(ids) {
+      const missing = ids.filter(id => !state.cache.has(id));
+      if (!missing.length) return;
+
+      await withConcurrency(missing, async (id) => {
+        const d = await fetchDetail(id);
+        if (d) state.cache.set(id, d);
+      }, 24);
+    }
+
+    async function fetchDetail(id) {
+      try {
+        const res = await fetch(`${API}/pokemon/${id}`);
+        if (!res.ok) return null;
+        const p = await res.json();
+        return {
+          id: p.id,
+          name: p.name,
+          height: p.height, 
+          weight: p.weight, 
+          types: p.types.map(t => t.type.name),
+          abilities: p.abilities.map(a => a.ability.name),
+          sprites: {
+            front: p.sprites.front_default,
+            artwork: p.sprites.other?.['official-artwork']?.front_default || p.sprites.front_default
+          },
+          stats: p.stats.map(s => ({ name: s.stat.name, base: s.base_stat }))
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function paginate(ids) {
+      const totalPages = Math.max(1, Math.ceil(ids.length / state.perPage));
+      state.page = Math.min(state.page, totalPages);
+      const start = (state.page - 1) * state.perPage;
+      return ids.slice(start, start + state.perPage);
+    }
+
+    async function render() {
+
+      el.statFilters.textContent = activeFiltersCount();
+      el.statCount.textContent = state.filteredIds.length;
+      el.statPage.textContent = state.page;
+
+      const totalPages = Math.max(1, Math.ceil(state.filteredIds.length / state.perPage));
+      el.pageInfo.textContent = `Página ${state.page} de ${totalPages}`;
+      el.prevBtn.disabled = state.page <= 1;
+      el.nextBtn.disabled = state.page >= totalPages;
+
+      const pageIds = paginate(state.filteredIds);
+
+      el.grid.innerHTML = '';
+      el.empty.classList.toggle('hidden', state.filteredIds.length !== 0);
+
+
+      await ensureDetails(pageIds);
+
+
+      for (const id of pageIds) {
+        const d = state.cache.get(id) || { id, name: state.index.find(p => p.id === id)?.name, types: [], height: 0, weight: 0, sprites: { front: spriteUrl(id), artwork: spriteUrl(id) } };
+        el.grid.appendChild(card(d));
+      }
+
+      const active = [];
+      if (state.search) active.push(`nombre contiene “${state.search}”`);
+      if (state.types.size) active.push(`tipo: ${[...state.types].join(', ')}`);
+      if (state.generation) active.push(`gen ${state.generation} (${GENERATIONS[state.generation].name})`);
+      el.summary.textContent = active.length ? `Filtros activos: ${active.join(' · ')}` : `Mostrando ${state.perPage} por página`;
+    }
+
+    function card(p) {
+      const div = document.createElement('article');
+      div.className = 'card-hover bg-white border border-slate-200 rounded-2xl p-3 flex flex-col';
+      div.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">#${p.id}</span>
+          <button class="open-btn text-xs px-2 py-1 rounded-full border border-slate-300 hover:bg-slate-50">Ver</button>
+        </div>
+        <div class="aspect-square bg-slate-50 rounded-xl flex items-center justify-center overflow-hidden mb-3">
+          <img src="${p.sprites.artwork || p.sprites.front}" alt="${p.name}" class="w-24 h-24 object-contain transition duration-200" />
+        </div>
+        <h3 class="text-base font-bold capitalize mb-1">${p.name}</h3>
+        <div class="flex flex-wrap gap-1 mb-2">
+          ${p.types.map(t => {
+            const c = typeColor(t).bg;
+            return `<span class="type-badge ${c} text-white rounded-full px-2 py-[2px]">${t}</span>`;
+          }).join('')}
+        </div>
+        <div class="text-xs text-slate-600">Alt: ${(p.height/10).toFixed(1)} m · Peso: ${(p.weight/10).toFixed(1)} kg</div>
+      `;
+      div.querySelector('.open-btn').addEventListener('click', () => openModal(p.id));
+      return div;
+    }
+
+    async function openModal(id) {
+      if (!state.cache.has(id)) {
+        toggleLoading(true);
+        await ensureDetails([id]);
+        toggleLoading(false);
+      }
+      const p = state.cache.get(id);
+      if (!p) return;
+
+      el.modalTitle.textContent = `#${p.id} ${capitalize(p.name)}`;
+      el.modalContent.innerHTML = `
+        <div class="text-center mb-4">
+          <img src="${p.sprites.artwork || p.sprites.front}" alt="${p.name}" class="w-40 h-40 mx-auto" />
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div><div class="text-sm text-slate-500">Altura</div><div class="font-semibold">${(p.height/10).toFixed(1)} m</div></div>
+          <div><div class="text-sm text-slate-500">Peso</div><div class="font-semibold">${(p.weight/10).toFixed(1)} kg</div></div>
+        </div>
+        <div class="mb-3">
+          <div class="text-sm text-slate-500 mb-1">Tipos</div>
+          <div class="flex flex-wrap gap-2">
+            ${p.types.map(t => `<span class="type-badge ${typeColor(t).bg} text-white rounded-full px-2 py-[2px]">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="text-sm text-slate-500 mb-1">Habilidades</div>
+          <ul class="list-disc list-inside text-sm capitalize">${p.abilities.map(a => `<li>${a.replace('-',' ')}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <div class="text-sm text-slate-500 mb-2">Estadísticas Base</div>
+          ${p.stats.map(s => {
+            const pct = Math.min((s.base/200)*100, 100);
+            return `
+              <div class="mb-2">
+                <div class="flex justify-between text-xs"><span class="capitalize">${s.name.replace('-',' ')}</span><span>${s.base}</span></div>
+                <div class="w-full bg-slate-200 rounded-full h-2"><div class="bg-indigo-500 h-2 rounded-full" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      el.modal.classList.remove('hidden');
+      el.modal.classList.add('flex');
+    }
+
+    function hideModal() {
+      el.modal.classList.add('hidden');
+      el.modal.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
