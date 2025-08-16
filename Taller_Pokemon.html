@@ -7,7 +7,6 @@
   <meta name="description" content="Pokédex avanzada con filtros, ordenamiento y diseño responsive.">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    
     body {
       background: linear-gradient(135deg, #ffeb3b, #ff9800, #f44336, #9c27b0, #3f51b5, #2196f3, #4caf50);
       background-size: 400% 400%;
@@ -32,21 +31,19 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800">
  
-  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">⚡</span>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-indigo-600">Wiki Pokémon Pro</h1>
-      </div>
-      <div class="hidden sm:flex items-center gap-2 text-sm">
-        <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Inicio</a>
-        <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Pokédex</a>
-        <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Acerca</a>
-      </div>
-    </nav>
-  </header>
+<header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+    <div class="hidden sm:flex items-center gap-2 text-sm">
+      <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Inicio</a>
+      <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Pokédex</a>
+      <a class="px-3 py-1 rounded-full hover:bg-slate-100 transition">Acerca</a>
+    </div>
+  </nav>
+  <h1 class="text-center text-2xl sm:text-3xl font-extrabold tracking-tight text-indigo-600 py-4">
+    Encuentra tu Pokemon
+  </h1>
+</header>
 
-  
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       
